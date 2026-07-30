@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tchad — Veille économique</title>
+<meta name="description" content="Tableau de bord autonome de veille économique sur le Tchad : croissance, inflation, pétrole, finances publiques, commerce extérieur, contexte humanitaire et programme FMI. Page indépendante, sans dépendance à un service tiers pour fonctionner.">
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #f9f9f7;
+    --surface-1: #fcfcfb;
+    --surface-2: #ffffff;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #898781;
+    --grid-line: #e1e0d9;
+    --baseline: #c3c2b7;
+    --border: rgba(11,11,11,0.10);
+    --border-strong: rgba(11,11,11,0.16);
+
+    --s1-blue: #2a78d6;
+    --s2-orange: #eb6834;
+    --s3-aqua: #1baf7a;
+    --s4-yellow: #eda100;
+
+    --good: #0ca30c;
+    --warning: #fab219;
+    --serious: #ec835a;
+    --critical: #d03b3b;
+    --delta-good: #006300;
+    --delta-bad: #b3312f;
+
+    --good-bg: rgba(12,163,12,0.12);
+    --warning-bg: rgba(250,178,25,0.16);
+    --critical-bg: rgba(208,59,59,0.11);
+    --accent-bg: rgba(42,120,214,0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --surface-0: #0d0d0d;
+      --surface-1: #1a1a19;
+      --surface-2: #212120;
+      --text-primary: #ffffff;
+      --text-secondary: #c3c2b7;
+      --text-muted: #8f8d87;
+      --grid-line: #2c2c2a;
+      --baseline: #383835;
+      --border: rgba(255,255,255,0.10);
+      --border-strong: rgba(255,255,255,0.18);
+
+      --s1-blue: #3987e5;
+      --s2-orange: #d95926;
+      --s3-aqua: #199e70;
+      --s4-yellow: #c98500;
+
+      --delta-good: #0ca30c;
+      --delta-bad: #e66767;
+
+      --good-bg: rgba(12,163,12,0.16);
+      --warning-bg: rgba(250,178,25,0.14);
+      --critical-bg: rgba(208,59,59,0.16);
+      --accent-bg: rgba(57,135,229,0.12);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface-0: #0d0d0d;
+    --surface-1: #1a1a19;
+    --surface-2: #212120;
+    --text-primary: #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted: #8f8d87;
+    --grid-line: #2c2c2a;
+    --baseline: #383835;
+    --border: rgba(255,255,255,0.10);
+    --border-strong: rgba(255,255,255,0.18);
+    --s1-blue: #3987e5;
+    --s2-orange: #d95926;
+    --s3-aqua: #199e70;
+    --s4-yellow: #c98500;
+    --delta-good: #0ca30c;
+    --delta-bad: #e66767;
+    --good-bg: rgba(12,163,12,0.16);
+    --warning-bg: rgba(250,178,25,0.14);
+    --critical-bg: rgba(208,59,59,0.16);
+    --accent-bg: rgba(57,135,229,0.12);
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --surface-0: #f9f9f7; --surface-1: #fcfcfb; --surface-2: #ffffff;
+    --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #898781;
+    --grid-line: #e1e0d9; --baseline: #c3c2b7;
+    --s1-blue: #2a78d6; --s2-orange: #eb6834; --s3-aqua: #1baf7a; --s4-yellow: #eda100;
+    --delta-good: #006300; --delta-bad: #b3312f;
+    --good-bg: rgba(12,163,12,0.12); --warning-bg: rgba(250,178,25,0.16); --critical-bg: rgba(208,59,59,0.11);
+    --accent-bg: rgba(42,120,214,0.08);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--surface-0);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
+
+  /* ---- Header ---- */
+  .masthead {
+    display: flex; flex-wrap: wrap; gap: 20px;
+    justify-content: space-between; align-items: flex-end;
+    padding-bottom: 20px; margin-bottom: 24px;
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .eyebrow {
+    font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-muted); font-weight: 600; margin: 0 0 6px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .flag-chip { display:inline-flex; width:20px; height:14px; border-radius:2px; overflow:hidden; border:1px solid var(--border-strong); }
+  .flag-chip span { flex:1; }
+  h1 { font-size: clamp(24px, 3.4vw, 34px); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+  .updated {
+    font-size: 13px; color: var(--text-secondary); text-align: right;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .updated b { color: var(--text-primary); }
+
+  .thesis {
+    font-size: 15.5px; line-height: 1.6; color: var(--text-secondary);
+    max-width: 880px; margin: 0 0 32px;
+  }
+  .thesis b { color: var(--text-primary); font-weight: 600; }
+
+  section { margin-bottom: 40px; }
+  .section-head { display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom: 14px; flex-wrap: wrap; }
+  .section-head h2 { font-size: 18px; margin: 0; letter-spacing: -0.01em; }
+  .section-head .tag {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--text-muted); font-weight: 600;
+  }
+  .section-note { font-size: 13px; color: var(--text-secondary); margin: -6px 0 16px; max-width: 760px; }
+
+  /* ---- KPI grid ---- */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .kpi {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px 15px;
+    display: flex; flex-direction: column; gap: 6px;
+    min-height: 128px;
+  }
+  .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 600; letter-spacing: .01em; }
+  .kpi-value { font-size: 25px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.1; }
+  .kpi-value small { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+  .kpi-delta { display:flex; align-items:center; gap: 5px; font-size: 12.5px; font-weight: 600; }
+  .kpi-delta.up { color: var(--delta-good); }
+  .kpi-delta.down-bad { color: var(--delta-bad); }
+  .kpi-delta.down-good { color: var(--delta-good); }
+  .kpi-delta.flat { color: var(--text-muted); }
+  .kpi-foot { font-size: 11.5px; color: var(--text-muted); margin-top: auto; padding-top: 6px; border-top: 1px dashed var(--grid-line); }
+  .kpi-foot a { color: var(--text-muted); }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 700; letter-spacing: .02em;
+    padding: 3px 8px; border-radius: 100px; text-transform: uppercase;
+    width: fit-content;
+  }
+  .badge.warning { background: var(--warning-bg); color: #8a5a00; }
+  .badge.critical { background: var(--critical-bg); color: var(--critical); }
+  .badge.good { background: var(--good-bg); color: var(--good); }
+  @media (prefers-color-scheme: dark) { .badge.warning { color: #fab219; } }
+  :root[data-theme="dark"] .badge.warning { color: #fab219; }
+
+  /* ---- Cards / panels ---- */
+  .panel {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+  }
+  .two-col { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+  @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+  .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 760px) { .three-col { grid-template-columns: 1fr; } }
+
+  .chart-wrap { width: 100%; overflow-x: auto; }
+  svg.chart { display:block; font-family: inherit; }
+  .axis-label { fill: var(--text-muted); font-size: 10.5px; }
+  .gridline { stroke: var(--grid-line); stroke-width: 1; }
+  .baseline { stroke: var(--baseline); stroke-width: 1; }
+  .legend { display:flex; flex-wrap:wrap; gap: 14px; margin-top: 10px; font-size: 12px; color: var(--text-secondary); }
+  .legend-item { display:flex; align-items:center; gap:6px; }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink:0; }
+
+  .tooltip {
+    position: absolute; pointer-events: none; z-index: 5;
+    background: var(--text-primary); color: var(--surface-1);
+    font-size: 12px; padding: 6px 9px; border-radius: 6px;
+    transform: translate(-50%, -115%); white-space: nowrap;
+    opacity: 0; transition: opacity .08s ease;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+  }
+  .tooltip.show { opacity: 1; }
+  .chart-rel { position: relative; }
+  .bar-hit:hover, .dot-hit:hover { cursor: pointer; }
+
+  /* ---- Data notes / discrepancy callouts ---- */
+  .note-box {
+    background: var(--accent-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+  .note-box b { color: var(--text-primary); }
+
+  /* ---- Stat tiles (social/humanitarian) ---- */
+  .stat-tile {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .stat-tile .v { font-size: 22px; font-weight: 600; }
+  .stat-tile .l { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .stat-tile .d { font-size: 12px; color: var(--text-secondary); margin-top: 6px; line-height: 1.5; }
+
+  /* ---- IMF program timeline ---- */
+  .timeline { display:flex; flex-direction:column; gap: 0; }
+  .tl-item { display:grid; grid-template-columns: 118px 16px 1fr; gap: 12px; padding: 10px 0; }
+  .tl-item .tl-date { font-size: 12px; color: var(--text-muted); font-weight: 600; padding-top:1px; }
+  .tl-dotcol { display:flex; flex-direction:column; align-items:center; }
+  .tl-dot { width: 9px; height:9px; border-radius:50%; background: var(--s1-blue); margin-top: 4px; flex-shrink:0; }
+  .tl-line { flex:1; width:1px; background: var(--grid-line); margin-top: 3px; }
+  .tl-item:last-child .tl-line { display:none; }
+  .tl-text { font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; }
+  .tl-text b { color: var(--text-primary); }
+
+  /* ---- News list ---- */
+  .news-list { display:flex; flex-direction:column; }
+  .news-item {
+    display: grid; grid-template-columns: 96px 1fr; gap: 16px;
+    padding: 12px 0; border-bottom: 1px solid var(--grid-line);
+  }
+  .news-item:last-child { border-bottom: none; }
+  .news-date { font-size: 12px; color: var(--text-muted); font-weight: 600; padding-top: 1px; }
+  .news-body a { color: var(--text-primary); font-weight: 600; font-size: 13.8px; text-decoration: none; }
+  .news-body a:hover { text-decoration: underline; }
+  .news-src { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+
+  /* ---- Footer / sources ---- */
+  footer {
+    margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border-strong);
+    font-size: 12px; color: var(--text-muted); line-height: 1.7;
+  }
+  footer h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); margin: 0 0 10px; }
+  .src-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 4px 24px; }
+  @media (max-width: 700px) { .src-grid { grid-template-columns: 1fr 1fr; } }
+  .src-grid a { color: var(--text-secondary); }
+  .disclaimer { margin-top: 16px; font-size: 11.5px; }
+
+  /* ---- Live data widgets ---- */
+  .sync-row { display:flex; align-items:center; gap:10px; justify-content:flex-end; }
+  .refresh-btn {
+    font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+    background: var(--surface-2); color: var(--text-primary);
+    border: 1px solid var(--border-strong); border-radius: 100px;
+    padding: 6px 13px; display:inline-flex; align-items:center; gap:6px;
+    transition: background .12s ease;
+  }
+  .refresh-btn:hover { background: var(--accent-bg); }
+  .refresh-btn:active { transform: translateY(1px); }
+  .refresh-btn .spin { display:inline-block; transition: transform .5s ease; }
+  .refresh-btn.loading .spin { animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .live-dot { width:7px; height:7px; border-radius:50%; display:inline-block; flex-shrink:0; }
+  .live-dot.live { background: var(--good); box-shadow: 0 0 0 3px var(--good-bg); }
+  .live-dot.cached { background: var(--warning); box-shadow: 0 0 0 3px var(--warning-bg); }
+  .live-dot.down { background: var(--text-muted); }
+  .live-meta { display:flex; align-items:center; gap:6px; font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+  .auto-table { width:100%; border-collapse: collapse; font-size: 13px; }
+  .auto-table th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--text-muted); font-weight:600; padding: 0 10px 8px 0; border-bottom: 1px solid var(--border-strong); }
+  .auto-table td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--grid-line); vertical-align: top; color: var(--text-secondary); }
+  .auto-table td:first-child { color: var(--text-primary); font-weight: 600; white-space: nowrap; }
+  .auto-table tr:last-child td { border-bottom: none; }
+  .mode-pill { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; padding:3px 9px; border-radius:100px; white-space:nowrap; }
+  .mode-pill.live { background: var(--good-bg); color: var(--good); }
+  .mode-pill.manual { background: var(--warning-bg); color: #8a5a00; }
+  :root[data-theme="dark"] .mode-pill.manual { color: #fab219; }
+  @media (prefers-color-scheme: dark) { .mode-pill.manual { color: #fab219; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="masthead">
+    <div>
+      <p class="eyebrow">
+        <span class="flag-chip" aria-hidden="true"><span style="background:#002664"></span><span style="background:#fecb00"></span><span style="background:#c60c30"></span></span>
+        Veille informationnelle · République du Tchad
+      </p>
+      <h1>Situation économique du Tchad</h1>
+    </div>
+    <div class="updated">
+      <span>Rédaction &amp; analyse figées au : <b>29 juillet 2026</b></span>
+      <div class="sync-row">
+        <span id="sync-status">Synchronisation des indicateurs en direct…</span>
+        <button class="refresh-btn" id="refresh-btn" type="button" title="Relancer la récupération des indicateurs en direct">
+          <span class="spin">↻</span> Actualiser
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <p class="thesis">
+    L'économie tchadienne reste structurellement dépendante du pétrole (<b>85&nbsp;% des exportations</b> en 2025),
+    alors que sa production entame une phase de déclin qui pèse sur les recettes budgétaires. Le pays vient de
+    lancer un programme du FMI de 4 ans (<b>ECF, juillet 2025</b>) pour sécuriser ses finances publiques, dans un
+    contexte où l'afflux de <b>plus d'1,3 million de réfugiés et retournés soudanais</b> depuis 2023 aggrave la
+    pression humanitaire et budgétaire à l'Est du pays. Les prévisions de croissance 2025‑2026 divergent fortement
+    selon les institutions (1,7&nbsp;% à 5,6&nbsp;% pour 2025), signe d'une forte incertitude sur la trajectoire réelle.
+  </p>
+
+  <!-- ============ AUTOMATISATION ============
+       Section volontairement masquée de l'affichage (display:none) à la demande —
+       conservée intégralement dans le code source pour référence interne / réactivation future.
+       Pour la réafficher : supprimer style="display:none" ci-dessous. -->
+  <section style="display:none;">
+    <div class="section-head">
+      <h2>Automatisation des données</h2>
+      <span class="tag">Ce qui s'actualise seul, ce qui reste manuel</span>
+    </div>
+    <p class="section-note">
+      Cette page est un fichier autonome (HTML/CSS/JS, sans dépendance externe pour s'afficher) : elle interroge
+      directement, depuis votre navigateur, des API publiques et gratuites pour les indicateurs qui en disposent —
+      au chargement de la page, puis toutes les 6 heures tant que l'onglet reste ouvert, ou à la demande via le
+      bouton « Actualiser ». Les autres indicateurs n'ont <b>aucune API publique fiable</b> (rapports PDF, données
+      régionales non ventilées, presse) : ils restent figés à la date de rédaction, clairement signalés ci-dessous.
+    </p>
+    <div class="panel">
+      <div style="overflow-x:auto;">
+        <table class="auto-table">
+          <thead><tr><th>Indicateur</th><th>Mode</th><th>Source live</th><th>Pourquoi</th></tr></thead>
+          <tbody>
+            <tr><td>Croissance du PIB réel</td><td><span class="mode-pill live">🔄 Live</span></td><td>Banque mondiale — Open Data API (NY.GDP.MKTP.KD.ZG)</td><td>API JSON publique, sans clé, CORS ouvert</td></tr>
+            <tr><td>PIB nominal &amp; population</td><td><span class="mode-pill live">🔄 Live</span></td><td>Banque mondiale — Open Data API (NY.GDP.MKTP.CD, SP.POP.TOTL)</td><td>Idem</td></tr>
+            <tr><td>Inflation (IPC)</td><td><span class="mode-pill live">🔄 Live</span></td><td>Banque mondiale — Open Data API (FP.CPI.TOTL.ZG)</td><td>Idem — donnée annuelle réalisée, pas une prévision</td></tr>
+            <tr><td>Exports / imports biens &amp; services</td><td><span class="mode-pill live">🔄 Live</span></td><td>Banque mondiale — Open Data API (NE.EXP/IMP.GNFS.CD)</td><td>Périmètre différent (USD, services inclus) du chiffre INSEED en FCFA plus bas — les deux sont conservés côte à côte</td></tr>
+            <tr><td>Taux de change USD / FCFA (XAF)</td><td><span class="mode-pill live">🔄 Live</span></td><td>exchangerate-api.com (v4, gratuit, sans clé)</td><td>Cotation quotidienne publique, CORS ouvert</td></tr>
+            <tr><td>Dette publique / PIB</td><td><span class="mode-pill manual">🕓 Manuel</span></td><td>—</td><td>Aucune donnée récente pour le Tchad dans l'API Banque mondiale (indicateur vide) ; chiffre issu des rapports FMI/Banque mondiale (DSA), publiés en PDF</td></tr>
+            <tr><td>Réserves de change CEMAC</td><td><span class="mode-pill manual">🕓 Manuel</span></td><td>—</td><td>Réserves mutualisées au niveau BEAC, sans API publique ; communiqués du Comité de politique monétaire</td></tr>
+            <tr><td>Secteur pétrolier &amp; budget détaillé (FCFA)</td><td><span class="mode-pill manual">🕓 Manuel</span></td><td>—</td><td>Données du Ministère des Finances et de la presse spécialisée, publiées en PDF/articles, sans flux structuré</td></tr>
+            <tr><td>Commerce extérieur INSEED (FCFA, marchandises)</td><td><span class="mode-pill manual">🕓 Manuel</span></td><td>—</td><td>Institut national de statistique tchadien : pas d'API ouverte</td></tr>
+            <tr><td>Contexte humanitaire &amp; sécuritaire</td><td><span class="mode-pill manual">🕓 Manuel</span></td><td>—</td><td>Rapports OCHA / FEWS NET publiés périodiquement, pas de flux temps réel exploitable sans clé</td></tr>
+            <tr><td>Programme FMI (revues, calendrier)</td><td><span class="mode-pill manual">🕓 Manuel</span></td><td>—</td><td>Communiqués FMI ponctuels, pas de flux structuré</td></tr>
+            <tr><td>Actualités récentes</td><td><span class="mode-pill manual">🕓 Manuel</span></td><td>—</td><td>Agrégation de presse : nécessiterait un flux RSS ou un service planifié (voir note de déploiement)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ KPI GRID ============ -->
+  <section>
+    <div class="section-head">
+      <h2>Indicateurs clés</h2>
+      <span class="tag">10 indicateurs · 4 en direct</span>
+    </div>
+    <div class="kpi-grid">
+
+      <div class="kpi">
+        <span class="kpi-label">Croissance du PIB réel</span>
+        <span class="kpi-value" id="live-growth-value">5,6&nbsp;%<small> (est. Banque mondiale)</small></span>
+        <span class="kpi-delta up">▲ estimations divergentes : 1,7 à 5,6&nbsp;% pour 2025</span>
+        <div class="live-meta" id="live-growth-meta"><span class="live-dot down"></span>chargement…</div>
+      </div>
+
+      <div class="kpi">
+        <span class="kpi-label">PIB nominal &amp; population</span>
+        <span class="kpi-value" id="live-gdp-value">21,5 <small>Mds USD</small></span>
+        <span class="kpi-delta up" id="live-population-value">population : 19,0 M hab.</span>
+        <div class="live-meta" id="live-gdp-meta"><span class="live-dot down"></span>chargement…</div>
+      </div>
+
+      <div class="kpi">
+        <span class="kpi-label">Inflation (IPC)</span>
+        <span class="kpi-value" id="live-inflation-value">4,1&nbsp;%<small> (2025 est.)</small></span>
+        <span class="kpi-delta down-good" id="live-inflation-delta">▼ contre 5,7&nbsp;% en 2024</span>
+        <div class="live-meta" id="live-inflation-meta"><span class="live-dot down"></span>chargement…</div>
+      </div>
+
+      <div class="kpi">
+        <span class="kpi-label">Dette publique / PIB</span>
+        <span class="kpi-value">≈28&nbsp;%<small> (2025)</small></span>
+        <span class="kpi-delta flat">● stabilisation, scénario de référence FMI</span>
+        <span class="badge critical" style="margin-top:2px;">Risque de surendettement élevé</span>
+        <span class="kpi-foot">🕓 Manuel — pas de donnée récente dans l'API Banque mondiale pour le Tchad</span>
+      </div>
+
+      <div class="kpi">
+        <span class="kpi-label">Taux de change USD / FCFA (XAF)</span>
+        <span class="kpi-value" id="live-fx-value">≈576 <small>FCFA</small></span>
+        <span class="kpi-delta flat">● parité fixe FCFA/EUR = 655,957</span>
+        <div class="live-meta" id="live-fx-meta"><span class="live-dot down"></span>chargement…</div>
+      </div>
+
+      <div class="kpi">
+        <span class="kpi-label">Réserves de change CEMAC</span>
+        <span class="kpi-value">4,12 <small>mois d'imports (2025)</small></span>
+        <span class="kpi-delta up">▲ 4,72 mois projetés en 2026</span>
+        <span class="kpi-foot">BEAC, Comité de politique monétaire, 29 juin 2026 — réserves mutualisées zone CEMAC</span>
+      </div>
+
+      <div class="kpi">
+        <span class="kpi-label">Balance commerciale — 2025</span>
+        <span class="kpi-value">+274 <small>Mds FCFA</small></span>
+        <span class="kpi-delta down-bad">▼ excédent en baisse de 54&nbsp;% vs 2024</span>
+        <span class="kpi-foot">INSEED Tchad, via Tchadinfos (21 juin 2026) — 4ᵉ année consécutive d'excédent</span>
+      </div>
+
+      <div class="kpi">
+        <span class="kpi-label">Part du pétrole dans les exportations</span>
+        <span class="kpi-value">85&nbsp;%<small> (2025)</small></span>
+        <span class="badge warning" style="margin-top:2px;">Forte dépendance</span>
+        <span class="kpi-foot">1 080,6 Mds FCFA sur 1 270,9 Mds FCFA d'exportations — INSEED</span>
+      </div>
+
+      <div class="kpi">
+        <span class="kpi-label">Recettes intérieures — budget 2026</span>
+        <span class="kpi-value">5 887 <small>Mds FCFA</small></span>
+        <span class="kpi-delta up">▲ +8,3&nbsp;% vs loi de finances 2025</span>
+        <span class="kpi-foot">Projet de loi de finances 2026, Ministère des Finances</span>
+      </div>
+
+      <div class="kpi">
+        <span class="kpi-label">Taux de pauvreté</span>
+        <span class="kpi-value">45,4&nbsp;%<small> (est. 2025)</small></span>
+        <span class="badge critical" style="margin-top:2px;">9,5 M pers. en extrême pauvreté</span>
+        <span class="kpi-foot">OCHA / analyses socio-économiques citées par Crisis Group</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ CROISSANCE ============ -->
+  <section>
+    <div class="section-head">
+      <h2>Croissance : des prévisions qui divergent fortement</h2>
+      <span class="tag">Comparaison inter-institutions</span>
+    </div>
+    <p class="section-note">
+      Pour 2025, l'écart entre la Banque mondiale (5,6&nbsp;%) et le FMI (1,7&nbsp;%) atteint près de 4 points — signe
+      de lectures très différentes du poids réel du secteur pétrolier en déclin face au dynamisme agricole et non-pétrolier.
+      Les prévisions se rapprochent pour 2026, autour de 3,2&nbsp;% à 5,3&nbsp;%.
+    </p>
+    <div class="panel">
+      <div class="chart-rel">
+        <div id="chart-growth" class="chart-wrap"></div>
+        <div class="tooltip" id="tt-growth"></div>
+      </div>
+      <div class="legend" id="legend-growth"></div>
+    </div>
+  </section>
+
+  <!-- ============ PETROLE + FINANCES PUBLIQUES ============ -->
+  <section>
+    <div class="section-head">
+      <h2>Secteur pétrolier &amp; finances publiques</h2>
+      <span class="tag">Pilier budgétaire sous tension</span>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <h3 style="margin:0 0 4px; font-size:14.5px;">Composition des recettes intérieures — budget 2026</h3>
+        <p class="section-note" style="margin:0 0 14px;">5 887,0 Mds FCFA au total, +8,3&nbsp;% vs 2025 (projet de loi de finances)</p>
+        <div class="chart-rel">
+          <div id="chart-budget" class="chart-wrap"></div>
+          <div class="tooltip" id="tt-budget"></div>
+        </div>
+        <div class="legend" id="legend-budget"></div>
+      </div>
+      <div class="panel" style="display:flex; flex-direction:column; gap:12px;">
+        <h3 style="margin:0 0 -4px; font-size:14.5px;">Points de vigilance — secteur pétrolier</h3>
+        <div class="stat-tile">
+          <div class="v">-0,7&nbsp;%</div>
+          <div class="l">Croissance du PIB pétrolier, 2025</div>
+          <div class="d">Recul lié à la baisse de la production ; le secteur non-pétrolier porte désormais la croissance.</div>
+        </div>
+        <div class="stat-tile">
+          <div class="v">13,2&nbsp;% → 13,9&nbsp;%</div>
+          <div class="l">Recettes non pétrolières / PIB, 2025 → 2026 (objectif)</div>
+          <div class="d">Effort fiscal de +0,7 point de PIB visé via la digitalisation (3 000 terminaux de paiement électronique déployés).</div>
+        </div>
+        <div class="stat-tile">
+          <div class="v">16,1 M barils</div>
+          <div class="l">Volume transporté par le pipeline Tchad‑Cameroun, jan.–avr. 2026</div>
+          <div class="d">Le droit de transit perçu par le Cameroun a progressé de 11&nbsp;% sur la période.</div>
+        </div>
+        <div class="note-box">
+          <b>Écart de sources sur les recettes pétrolières 2026 :</b> le projet de loi de finances chiffre la ligne
+          « pétrole et gaz » à <b>523,7 Mds FCFA</b>, tandis que des articles de presse évoquent une recette
+          pétrolière totale anticipée en baisse de 22&nbsp;% à <b>~780 Mds FCFA</b>. L'écart provient probablement
+          de périmètres différents (recette budgétaire nette vs. recette pétrolière globale) — à vérifier auprès du
+          Ministère des Finances tchadien avant usage en décision.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMMERCE EXTERIEUR ============ -->
+  <section>
+    <div class="section-head">
+      <h2>Commerce extérieur</h2>
+      <span class="tag">2023 – 2025</span>
+    </div>
+    <p class="section-note">
+      Le Tchad reste excédentaire pour la 4ᵉ année consécutive en 2025, mais l'excédent se contracte fortement
+      à mesure que les recettes d'exportation pétrolières reculent, tandis que les importations progressent.
+    </p>
+    <div class="two-col">
+      <div class="panel">
+        <div class="chart-rel">
+          <div id="chart-trade" class="chart-wrap"></div>
+          <div class="tooltip" id="tt-trade"></div>
+        </div>
+        <div class="legend" id="legend-trade"></div>
+      </div>
+      <div class="panel" style="display:flex; flex-direction:column; gap:12px; justify-content:center;">
+        <h3 style="margin:0 0 -4px; font-size:14.5px;">Principaux partenaires commerciaux (2025)</h3>
+        <div class="stat-tile">
+          <div class="v">30,7&nbsp;%</div>
+          <div class="l">Part de la Chine dans les importations</div>
+          <div class="d">306,5 Mds FCFA de biens importés — premier fournisseur du Tchad.</div>
+        </div>
+        <div class="stat-tile">
+          <div class="v">26&nbsp;%</div>
+          <div class="l">Part des Émirats arabes unis dans les exportations</div>
+          <div class="d">Premier débouché déclaré des exportations tchadiennes en 2025 (dont réexports d'or et de pétrole).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:12px;">
+      <h3 style="margin:0 0 4px; font-size:14.5px;">Repère en direct — biens &amp; services (Banque mondiale, USD)</h3>
+      <p class="section-note" style="margin:0 0 12px;">
+        Périmètre différent du graphique INSEED ci-dessus (marchandises seules, FCFA) : ce repère inclut les services
+        et est exprimé en dollars courants — les deux ne doivent pas être additionnés ou comparés directement.
+      </p>
+      <div class="three-col">
+        <div class="stat-tile">
+          <div class="v" id="live-exports-value">—</div>
+          <div class="l">Exportations de biens &amp; services</div>
+          <div class="live-meta" id="live-exports-meta"><span class="live-dot down"></span>chargement…</div>
+        </div>
+        <div class="stat-tile">
+          <div class="v" id="live-imports-value">—</div>
+          <div class="l">Importations de biens &amp; services</div>
+          <div class="live-meta" id="live-imports-meta"><span class="live-dot down"></span>chargement…</div>
+        </div>
+        <div class="stat-tile">
+          <div class="v" id="live-trade-balance-value">—</div>
+          <div class="l">Solde (biens &amp; services, USD)</div>
+          <div class="live-meta" id="live-trade-balance-meta"><span class="live-dot down"></span>chargement…</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTEXTE SOCIAL / SECURITAIRE ============ -->
+  <section>
+    <div class="section-head">
+      <h2>Contexte social et sécuritaire</h2>
+      <span class="tag">Crise soudanaise &amp; sécurité alimentaire</span>
+    </div>
+    <p class="section-note">
+      Depuis avril 2023, l'afflux de réfugiés et de retournés fuyant le conflit au Soudan pèse lourdement sur
+      l'Est du Tchad (Ouaddaï, Wadi Fira, Sila, Ennedi Est), dans un contexte de sous-financement humanitaire chronique.
+    </p>
+    <div class="three-col">
+      <div class="stat-tile">
+        <div class="v">≈1,3 M</div>
+        <div class="l">Réfugiés + retournés tchadiens depuis avril 2023</div>
+        <div class="d">Dont plus de 888 000 réfugiés et 330 000 retournés recensés à novembre 2025 ; 87&nbsp;% de femmes et d'enfants.</div>
+      </div>
+      <div class="stat-tile">
+        <div class="v">21&nbsp;%</div>
+        <div class="l">Plan de réponse humanitaire 2026 financé</div>
+        <div class="d">215 M USD mobilisés sur 986 M USD requis — sous-financement structurel.</div>
+      </div>
+      <div class="stat-tile">
+        <div class="v">2 807 cas</div>
+        <div class="l">Épidémie de choléra déclarée en juillet 2025</div>
+        <div class="d">157 décès rapportés ; camps de Dougui et Abougoudam particulièrement touchés.</div>
+      </div>
+    </div>
+    <p class="section-note" style="margin-top:14px;">
+      Sur le plan alimentaire, le Tchad a déclaré une crise de sécurité alimentaire et nutritionnelle pour la 3ᵉ
+      année consécutive en 2024 ; la classification IPC signale une <b>Phase 3 (« Crise »)</b> persistante dans
+      plusieurs zones à l'automne 2025 (FEWS NET).
+    </p>
+  </section>
+
+  <!-- ============ PROGRAMME FMI ============ -->
+  <section>
+    <div class="section-head">
+      <h2>Programme avec le FMI</h2>
+      <span class="tag">Facilité élargie de crédit (ECF)</span>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-date">25 juil. 2025</div>
+            <div class="tl-dotcol"><div class="tl-dot"></div><div class="tl-line"></div></div>
+            <div class="tl-text"><b>Approbation d'un programme ECF de 48 mois</b> par le Conseil d'administration du FMI — 455,65 M DTS (~625‑655 M USD, 325&nbsp;% de la quote-part), en appui au Plan National de Développement 2025‑2030.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-date">Nov. 2025</div>
+            <div class="tl-dotcol"><div class="tl-dot"></div><div class="tl-line"></div></div>
+            <div class="tl-text">Mission du FMI à N'Djamena (13‑21 nov., dirigée par Julien Reynaud) pour la <b>1ʳᵉ revue</b> du programme.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-date">19 déc. 2025</div>
+            <div class="tl-dotcol"><div class="tl-dot"></div><div class="tl-line"></div></div>
+            <div class="tl-text"><b>Accord au niveau des services</b> entre le FMI et les autorités tchadiennes sur la 1ʳᵉ revue (communiqué 25/437), sous réserve d'approbation de la direction du FMI.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-date">Fin juin 2025 (bilan)</div>
+            <div class="tl-dotcol"><div class="tl-dot" style="background:var(--good)"></div></div>
+            <div class="tl-text">Exécution du programme jugée <b>globalement satisfaisante</b> : tous les critères quantitatifs de performance respectés, ainsi que 2 des 3 cibles indicatives.</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="display:flex; flex-direction:column; gap:12px; justify-content:center;">
+        <div class="stat-tile">
+          <div class="v">Risque élevé</div>
+          <div class="l">Analyse de viabilité de la dette (FMI/Banque mondiale)</div>
+          <div class="d">Dette jugée soutenable dans le scénario de référence du programme, mais le risque de surendettement extérieur et global reste élevé compte tenu des contraintes de financement.</div>
+        </div>
+        <div class="stat-tile">
+          <div class="v">&gt;50&nbsp;%</div>
+          <div class="l">Part du pétrole dans les recettes publiques (hors dons, 2024)</div>
+          <div class="d">Une dépendance qui rend les recettes budgétaires volatiles, au gré des cours et de la production.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ACTUALITES ============ -->
+  <section>
+    <div class="section-head">
+      <h2>Dernières actualités</h2>
+      <span class="tag">Ordre chronologique — plus récent en premier</span>
+    </div>
+    <div class="panel">
+      <div class="news-list" id="news-list"></div>
+    </div>
+  </section>
+
+  <footer>
+    <h3>Sources principales</h3>
+    <div class="src-grid" id="src-grid"></div>
+    <p class="disclaimer">
+      Ce tableau de bord compile des données publiques hétérogènes (FMI, Banque mondiale, BEAC/CEMAC, INSEED Tchad,
+      OCHA, presse économique régionale). Quatre indicateurs (croissance, PIB nominal/population, inflation,
+      exports/imports biens &amp; services, taux de change) sont récupérés en direct par votre navigateur via les
+      API publiques Banque mondiale et exchangerate-api.com ; le reste a été figé lors d'une recherche le
+      29 juillet 2026 et nécessite une mise à jour manuelle. Certaines données se recoupent imparfaitement d'une source à l'autre (méthodologies, périmètres ou dates de
+      révision différents) — les écarts identifiés sont signalés explicitement plutôt que réconciliés arbitrairement.
+      Ce document est un outil de veille, pas une source primaire : se référer aux publications originales pour
+      toute décision.
+    </p>
+    <p class="disclaimer">
+      <b>Page autonome :</b> ce fichier ne dépend d'aucun compte ou service Claude — il peut être ouvert directement
+      ou déployé sur n'importe quel hébergement statique (GitHub Pages, Netlify, Vercel, serveur personnel).
+      Les appels réseau vers les API listées ci-dessus se font depuis le navigateur de chaque visiteur.
+    </p>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+  function fmt(n, d) { return n.toLocaleString('fr-FR', { minimumFractionDigits: d||0, maximumFractionDigits: d||0 }); }
+
+  function showTip(el, x, y, html) {
+    el.innerHTML = html;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.classList.add('show');
+  }
+  function hideTip(el) { el.classList.remove('show'); }
+
+  /* ===================== GROUPED BAR — GROWTH FORECASTS ===================== */
+  function renderGrowthChart() {
+    var container = document.getElementById('chart-growth');
+    var tip = document.getElementById('tt-growth');
+    var series = [
+      { name: 'Banque mondiale', color: 'var(--s1-blue)', v2025: 5.6, v2026: 5.2, src: 'Banque mondiale, note pays (juil. 2026)' },
+      { name: 'FMI', color: 'var(--s2-orange)', v2025: 1.7, v2026: 3.2, src: 'FMI, Perspectives économiques régionales Afrique subsaharienne (avr. 2025)' },
+      { name: 'BAD', color: 'var(--s3-aqua)', v2025: 3.5, v2026: 3.8, src: 'Banque africaine de développement' },
+      { name: 'CNEF (Tchad)', color: 'var(--s4-yellow)', v2025: null, v2026: 5.3, src: 'Comité national économique et financier, 21 juil. 2026' }
+    ];
+    var years = ['2025', '2026'];
+    var W = Math.max(container.clientWidth || 640, 520), H = 260;
+    var padL = 34, padR = 16, padT = 16, padB = 30;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var maxV = 6.5;
+
+    function y(v) { return padT + plotH - (v / maxV) * plotH; }
+
+    var groupW = plotW / years.length;
+    var barW = 18, gap = 6;
+    var setW = series.length * barW + (series.length - 1) * gap;
+
+    var svg = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '">';
+
+    // gridlines
+    for (var g = 0; g <= 6; g += 2) {
+      var gy = y(g);
+      svg += '<line class="gridline" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + gy + '" y2="' + gy + '"/>';
+      svg += '<text class="axis-label" x="' + (padL - 8) + '" y="' + (gy + 3) + '" text-anchor="end">' + g + '%</text>';
+    }
+    svg += '<line class="baseline" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y(0) + '" y2="' + y(0) + '"/>';
+
+    years.forEach(function (yr, gi) {
+      var groupStart = padL + gi * groupW + (groupW - setW) / 2;
+      svg += '<text class="axis-label" x="' + (padL + gi * groupW + groupW / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-weight="600">' + yr + '</text>';
+      series.forEach(function (s, si) {
+        var val = yr === '2025' ? s.v2025 : s.v2026;
+        var bx = groupStart + si * (barW + gap);
+        if (val === null || val === undefined) {
+          svg += '<text class="axis-label" x="' + (bx + barW / 2) + '" y="' + (y(0) - 6) + '" text-anchor="middle">n.d.</text>';
+          return;
+        }
+        var by = y(val);
+        var bh = y(0) - by;
+        var id = 'gb-' + gi + '-' + si;
+        svg += '<rect class="bar-hit" data-name="' + s.name + '" data-val="' + val + '" data-year="' + yr + '" data-src="' + s.src + '" x="' + bx + '" y="' + by + '" width="' + barW + '" height="' + bh + '" rx="3" fill="' + s.color + '"/>';
+        svg += '<text class="axis-label" x="' + (bx + barW / 2) + '" y="' + (by - 5) + '" text-anchor="middle" fill="' + s.color + '" font-weight="700" font-size="10.5">' + val.toFixed(1) + '</text>';
+      });
+    });
+
+    svg += '</svg>';
+    container.innerHTML = svg;
+
+    var rects = container.querySelectorAll('.bar-hit');
+    rects.forEach(function (r) {
+      r.addEventListener('mouseenter', function (e) {
+        var rect = container.getBoundingClientRect();
+        var rr = r.getBoundingClientRect();
+        showTip(tip, rr.left - rect.left + rr.width / 2, rr.top - rect.top, '<b>' + r.dataset.name + '</b> — ' + r.dataset.year + ' : ' + r.dataset.val + '%<br><span style="opacity:.75">' + r.dataset.src + '</span>');
+      });
+      r.addEventListener('mouseleave', function () { hideTip(tip); });
+    });
+
+    var legend = document.getElementById('legend-growth');
+    legend.innerHTML = series.map(function (s) {
+      return '<span class="legend-item"><span class="legend-swatch" style="background:' + s.color + '"></span>' + s.name + '</span>';
+    }).join('');
+  }
+
+  /* ===================== STACKED BAR — BUDGET COMPOSITION ===================== */
+  function renderBudgetChart() {
+    var container = document.getElementById('chart-budget');
+    var tip = document.getElementById('tt-budget');
+    var parts = [
+      { name: 'Fiscal & douanier', value: 4889.5, color: 'var(--s1-blue)' },
+      { name: 'Pétrole & gaz', value: 523.7, color: 'var(--s2-orange)' },
+      { name: 'Non fiscal', value: 400.0, color: 'var(--s3-aqua)' },
+      { name: 'Dons', value: 73.8, color: 'var(--s4-yellow)' }
+    ];
+    var total = parts.reduce(function (a, p) { return a + p.value; }, 0);
+    var W = Math.max(container.clientWidth || 480, 320), H = 110;
+    var padL = 8, padR = 8, barH = 46, barY = 20;
+    var plotW = W - padL - padR;
+    var gapPx = 2;
+
+    var svg = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '">';
+    var x = padL;
+    parts.forEach(function (p, i) {
+      var w = (p.value / total) * plotW - (i < parts.length - 1 ? gapPx : 0);
+      svg += '<rect class="bar-hit" data-name="' + p.name + '" data-val="' + p.value + '" data-pct="' + ((p.value/total)*100).toFixed(1) + '" x="' + x + '" y="' + barY + '" width="' + Math.max(w,0) + '" height="' + barH + '" rx="4" fill="' + p.color + '"/>';
+      x += w + gapPx;
+    });
+    svg += '<text class="axis-label" x="' + padL + '" y="' + (barY + barH + 20) + '">0</text>';
+    svg += '<text class="axis-label" x="' + (W - padR) + '" y="' + (barY + barH + 20) + '" text-anchor="end">5 887,0 Mds FCFA</text>';
+    svg += '</svg>';
+    container.innerHTML = svg;
+
+    var rects = container.querySelectorAll('.bar-hit');
+    rects.forEach(function (r) {
+      r.addEventListener('mouseenter', function (e) {
+        var rect = container.getBoundingClientRect();
+        var rr = r.getBoundingClientRect();
+        showTip(tip, rr.left - rect.left + rr.width / 2, rr.top - rect.top, '<b>' + r.dataset.name + '</b><br>' + fmt(parseFloat(r.dataset.val),1) + ' Mds FCFA (' + r.dataset.pct + '%)');
+      });
+      r.addEventListener('mouseleave', function () { hideTip(tip); });
+    });
+
+    var legend = document.getElementById('legend-budget');
+    legend.innerHTML = parts.map(function (p) {
+      return '<span class="legend-item"><span class="legend-swatch" style="background:' + p.color + '"></span>' + p.name + ' — ' + fmt(p.value,1) + ' Mds (' + ((p.value/total)*100).toFixed(0) + '%)</span>';
+    }).join('');
+  }
+
+  /* ===================== LINE CHART — TRADE BALANCE ===================== */
+  function renderTradeChart() {
+    var container = document.getElementById('chart-trade');
+    var tip = document.getElementById('tt-trade');
+    var yrs = [2023, 2024, 2025];
+    var series = [
+      { name: 'Exportations', color: 'var(--s1-blue)', values: [2502.7, 1493.6, 1270.9] },
+      { name: 'Importations', color: 'var(--s2-orange)', values: [null, 862.3, 997.1] },
+      { name: 'Solde commercial', color: 'var(--s3-aqua)', values: [null, 597.7, 273.9] }
+    ];
+    var W = Math.max(container.clientWidth || 480, 400), H = 260;
+    var padL = 46, padR = 20, padT = 20, padB = 30;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var maxV = 2700;
+
+    function xPos(i) { return padL + (i / (yrs.length - 1)) * plotW; }
+    function yPos(v) { return padT + plotH - (v / maxV) * plotH; }
+
+    var svg = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '">';
+    for (var g = 0; g <= 2500; g += 500) {
+      var gy = yPos(g);
+      svg += '<line class="gridline" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + gy + '" y2="' + gy + '"/>';
+      svg += '<text class="axis-label" x="' + (padL - 8) + '" y="' + (gy + 3) + '" text-anchor="end">' + g + '</text>';
+    }
+    yrs.forEach(function (yr, i) {
+      svg += '<text class="axis-label" x="' + xPos(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-weight="600">' + yr + '</text>';
+    });
+
+    series.forEach(function (s) {
+      var pts = [];
+      s.values.forEach(function (v, i) { if (v !== null) pts.push([i, v]); });
+      var path = pts.map(function (p, idx) { return (idx === 0 ? 'M' : 'L') + xPos(p[0]).toFixed(1) + ',' + yPos(p[1]).toFixed(1); }).join(' ');
+      svg += '<path d="' + path + '" fill="none" stroke="' + s.color + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+      pts.forEach(function (p) {
+        svg += '<circle class="dot-hit" data-name="' + s.name + '" data-year="' + yrs[p[0]] + '" data-val="' + p[1] + '" cx="' + xPos(p[0]).toFixed(1) + '" cy="' + yPos(p[1]).toFixed(1) + '" r="4.5" fill="' + s.color + '" stroke="var(--surface-1)" stroke-width="1.5"/>';
+      });
+      var last = pts[pts.length - 1];
+      svg += '<text x="' + (xPos(last[0]) + 8) + '" y="' + (yPos(last[1]) + 4) + '" font-size="10.5" fill="' + s.color + '" font-weight="700">' + fmt(last[1]) + '</text>';
+    });
+
+    svg += '</svg>';
+    container.innerHTML = svg;
+
+    var dots = container.querySelectorAll('.dot-hit');
+    dots.forEach(function (d) {
+      d.addEventListener('mouseenter', function () {
+        var rect = container.getBoundingClientRect();
+        var rr = d.getBoundingClientRect();
+        showTip(tip, rr.left - rect.left + rr.width / 2, rr.top - rect.top, '<b>' + d.dataset.name + '</b> — ' + d.dataset.year + '<br>' + fmt(parseFloat(d.dataset.val)) + ' Mds FCFA');
+      });
+      d.addEventListener('mouseleave', function () { hideTip(tip); });
+    });
+
+    var legend = document.getElementById('legend-trade');
+    legend.innerHTML = series.map(function (s) {
+      return '<span class="legend-item"><span class="legend-swatch" style="background:' + s.color + '"></span>' + s.name + '</span>';
+    }).join('') + '<span style="color:var(--text-muted)">Unité : milliards de FCFA · source INSEED Tchad, via Tchadinfos</span>';
+  }
+
+  /* ===================== NEWS LIST ===================== */
+  function renderNews() {
+    var items = [
+      { date: '23 juil. 2026', title: 'La Banque mondiale publie une note sur la situation économique 2025 du Tchad', src: 'Tchadinfos', url: 'https://tchadinfos.com/2026/07/23/ce-quil-faut-retenir-de-la-note-de-la-banque-mondiale-sur-la-situation-economique-du-tchad-en-2025/' },
+      { date: '21 juil. 2026', title: 'Le CNEF table sur une croissance économique de 5,3 % en 2026', src: 'Tchadinfos', url: 'https://tchadinfos.com/2026/07/21/tchad-le-cnef-table-sur-une-croissance-economique-de-53-en-2026/' },
+      { date: '17 juil. 2026', title: 'Brèves économiques d’Afrique centrale — semaine du 13 au 17 juillet 2026', src: 'Direction générale du Trésor (France)', url: 'https://www.tresor.economie.gouv.fr/Articles/2026/07/17/breves-economiques-d-afrique-centrale-semaine-du-13-au-17-juillet-2026' },
+      { date: '15–16 juil. 2026', title: 'N’Djamena accueille le Forum africain de l’eau ; 210 M USD reçus pour l’eau, l’agriculture durable et la sécurité alimentaire', src: 'Banque mondiale', url: 'https://news.in237.com/tag/tchad/' },
+      { date: '9 juil. 2026', title: 'CEMAC : la BEAC table sur une hausse de 25 % de ses réserves de change d’ici fin 2026 grâce aux eurobonds', src: 'Financial Afrik', url: 'https://www.financialafrik.com/2026/07/09/cemac-dici-fin-2026-la-beac-table-sur-une-hausse-de-25-de-ses-reserves-de-change-grace-aux-eurobonds/' },
+      { date: '2 juil. 2026', title: 'CEMAC : les réserves de change refluent, la BEAC surveille la position extérieure', src: 'Financial Afrik', url: 'https://www.financialafrik.com/2026/07/02/cemac-les-reserves-de-change-refluent-la-beac-surveille-la-position-exterieure/' },
+      { date: '29 juin 2026', title: 'La BEAC baisse ses taux d’intérêt (2ᵉ session du Comité de politique monétaire)', src: 'Tchadinfos', url: 'https://tchadinfos.com/2026/06/29/la-beac-baisse-ses-taux-dinteret/' },
+      { date: '21 juin 2026', title: 'Balance commerciale : le Tchad reste excédentaire avec 274 Mds FCFA en 2025 malgré la chute du pétrole', src: 'Tchadinfos / INSEED', url: 'https://tchadinfos.com/2026/06/21/balance-commerciale-le-tchad-reste-excedentaire-avec-274-milliards-fcfa-en-2025-malgre-la-chute-du-petrole/' },
+      { date: '19 juin 2026', title: 'Aperçu de la situation humanitaire à l’Est du Tchad', src: 'OCHA', url: 'https://www.unocha.org/publications/report/chad/tchad-apercu-de-la-situation-humanitaire-lest-au-19-juin-2026' },
+      { date: '4 juin 2026', title: 'Pipeline Tchad-Cameroun : le droit de transit du pétrole tchadien en hausse de 11 % au 30 avril 2026', src: 'Financial Afrik', url: 'https://www.financialafrik.com/2026/06/04/cameroun-le-droit-de-transit-du-petrole-tchadien-en-hausse-de-11-au-30-avril-2026/' },
+      { date: '19 déc. 2025', title: 'Le FMI et le Tchad s’accordent sur la 1ʳᵉ revue du programme ECF', src: 'FMI — communiqué 25/437', url: 'https://www.imf.org/en/news/articles/2025/12/19/prr-25437-chad-imf-staff-reaches-agreement-with-chadian-authorities-on-the-1st-rev-under-ecf' },
+      { date: '25 juil. 2025', title: 'Le FMI approuve un programme ECF de 4 ans pour le Tchad (625 M USD)', src: 'FMI', url: 'https://www.imf.org/en/news/articles/2025/07/25/pr25269-chad-imf-executive-board-approves-a-new-48-month-ecf-arrangement' }
+    ];
+    var html = items.map(function (it) {
+      return '<div class="news-item"><div class="news-date">' + it.date + '</div><div class="news-body"><a href="' + it.url + '" target="_blank" rel="noopener">' + it.title + '</a><div class="news-src">' + it.src + '</div></div></div>';
+    }).join('');
+    document.getElementById('news-list').innerHTML = html;
+  }
+
+  /* ===================== SOURCES ===================== */
+  function renderSources() {
+    var sources = [
+      ['FMI — page pays Tchad', 'https://www.imf.org/en/countries/tcd'],
+      ['Banque mondiale — Tchad', 'https://www.banquemondiale.org/ext/fr/country/chad'],
+      ['BEAC — publications', 'https://www.beac.int/'],
+      ['OCHA — Tchad', 'https://www.unocha.org/chad'],
+      ['FEWS NET — Tchad', 'https://fews.net/west-africa/chad'],
+      ['Tchadinfos', 'https://tchadinfos.com/'],
+      ['Financial Afrik', 'https://www.financialafrik.com/'],
+      ['Investir au Cameroun', 'https://www.investiraucameroun.com/'],
+      ['Crisis Group — Tchad', 'https://www.crisisgroup.org/visual-explainers/tchad-refugies/index.html'],
+      ['Banque mondiale — Open Data API', 'https://api.worldbank.org/v2/country/TCD/indicator/NY.GDP.MKTP.KD.ZG?format=json'],
+      ['exchangerate-api.com', 'https://www.exchangerate-api.com/']
+    ];
+    document.getElementById('src-grid').innerHTML = sources.map(function (s) {
+      return '<a href="' + s[1] + '" target="_blank" rel="noopener">' + s[0] + '</a>';
+    }).join('');
+  }
+
+  function renderAll() {
+    renderGrowthChart();
+    renderBudgetChart();
+    renderTradeChart();
+  }
+
+  renderNews();
+  renderSources();
+  renderAll();
+  window.addEventListener('resize', function () {
+    clearTimeout(window.__tchadResizeT);
+    window.__tchadResizeT = setTimeout(renderAll, 150);
+  });
+})();
+
+/* =====================================================================
+   LIVE DATA MODULE
+   Fetches a handful of indicators directly from public, key-less, CORS-
+   enabled APIs (World Bank Open Data, exchangerate-api.com). No backend,
+   no Claude dependency — runs entirely in the visitor's browser.
+   ===================================================================== */
+(function () {
+  var WB_BASE = 'https://api.worldbank.org/v2/country/TCD/indicator/';
+  var FX_URL = 'https://api.exchangerate-api.com/v4/latest/USD';
+  var CACHE_KEY = 'tchad-dashboard-live-cache-v1';
+  var REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6h
+
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function readCache() {
+    try { return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'); }
+    catch (e) { return {}; }
+  }
+  function writeCache(key, record) {
+    try {
+      var all = readCache();
+      all[key] = record;
+      localStorage.setItem(CACHE_KEY, JSON.stringify(all));
+    } catch (e) { /* localStorage unavailable (private mode / quota) — live view still works this session */ }
+  }
+  function getCached(key) {
+    var all = readCache();
+    return all[key] || null;
+  }
+
+  async function withRetry(fn, retries, delayMs) {
+    var lastErr;
+    for (var i = 0; i <= retries; i++) {
+      try { return await fn(); }
+      catch (e) { lastErr = e; if (i < retries) await sleep(delayMs); }
+    }
+    throw lastErr;
+  }
+
+  async function fetchWB(code) {
+    return withRetry(async function () {
+      var res = await fetch(WB_BASE + code + '?format=json&per_page=1&mrnev=1');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var data = await res.json();
+      var row = data && data[1] && data[1][0];
+      if (!row || row.value === null || row.value === undefined) throw new Error('Aucune donnée récente');
+      return { value: row.value, year: row.date };
+    }, 2, 500);
+  }
+
+  async function fetchFx() {
+    return withRetry(async function () {
+      var res = await fetch(FX_URL);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var data = await res.json();
+      if (!data.rates || typeof data.rates.XAF !== 'number') throw new Error('Pas de taux XAF');
+      return { value: data.rates.XAF, year: data.date };
+    }, 2, 500);
+  }
+
+  async function loadMetric(key, fetchFn) {
+    try {
+      var result = await fetchFn();
+      var record = { value: result.value, year: result.year, fetchedAt: Date.now() };
+      writeCache(key, record);
+      return { record: record, status: 'live' };
+    } catch (e) {
+      var cached = getCached(key);
+      if (cached) return { record: cached, status: 'cached' };
+      return { record: null, status: 'down' };
+    }
+  }
+
+  function fmtNum(n, decimals) {
+    return n.toLocaleString('fr-FR', { minimumFractionDigits: decimals || 0, maximumFractionDigits: decimals || 0 });
+  }
+  function fmtTime(ts) {
+    var d = new Date(ts);
+    return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' à ' +
+      d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function metaHTML(status, record, sourceLabel) {
+    var src = sourceLabel || 'Banque mondiale / API';
+    if (status === 'live') {
+      return '<span class="live-dot live"></span>Mis à jour ' + fmtTime(record.fetchedAt) + ' · donnée ' + record.year + ' · ' + src;
+    }
+    if (status === 'cached') {
+      return '<span class="live-dot cached"></span>API indisponible — dernière valeur connue du ' + fmtTime(record.fetchedAt) + ' (donnée ' + record.year + ')';
+    }
+    return '<span class="live-dot down"></span>Indisponible pour le moment — voir la valeur figée ci-dessus/ci-dessous';
+  }
+
+  function setText(id, html) {
+    var el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  }
+
+  async function loadAllLive() {
+    var btn = document.getElementById('refresh-btn');
+    if (btn) btn.classList.add('loading');
+    setText('sync-status', 'Synchronisation des indicateurs en direct…');
+
+    // The World Bank API occasionally rejects requests fired in a tight burst —
+    // stagger the start of each call slightly rather than firing all 6 at once.
+    var jobs = [
+      ['growth', function () { return fetchWB('NY.GDP.MKTP.KD.ZG'); }],
+      ['gdp', function () { return fetchWB('NY.GDP.MKTP.CD'); }],
+      ['population', function () { return fetchWB('SP.POP.TOTL'); }],
+      ['inflation', function () { return fetchWB('FP.CPI.TOTL.ZG'); }],
+      ['exports', function () { return fetchWB('NE.EXP.GNFS.CD'); }],
+      ['imports', function () { return fetchWB('NE.IMP.GNFS.CD'); }],
+      ['fx', fetchFx]
+    ];
+    var results = await Promise.all(jobs.map(function (job, i) {
+      return sleep(i * 220).then(function () { return loadMetric(job[0], job[1]); });
+    }));
+    var keys = jobs.map(function (j) { return j[0]; });
+    var byKey = {};
+    keys.forEach(function (k, i) { byKey[k] = results[i]; });
+
+    // Croissance
+    if (byKey.growth.record) {
+      var g = byKey.growth.record.value;
+      setText('live-growth-value', (g >= 0 ? '' : '−') + fmtNum(Math.abs(g), 1) + '&nbsp;%<small> (Banque mondiale, ' + byKey.growth.record.year + ')</small>');
+    }
+    setText('live-growth-meta', metaHTML(byKey.growth.status, byKey.growth.record));
+
+    // PIB nominal + population
+    if (byKey.gdp.record) {
+      setText('live-gdp-value', fmtNum(byKey.gdp.record.value / 1e9, 1) + ' <small>Mds USD (' + byKey.gdp.record.year + ')</small>');
+    }
+    if (byKey.population.record) {
+      setText('live-population-value', 'population : ' + fmtNum(byKey.population.record.value / 1e6, 1) + ' M hab. (' + byKey.population.record.year + ')');
+    }
+    var gdpStatus = byKey.gdp.status === 'live' && byKey.population.status === 'live' ? 'live' : (byKey.gdp.record || byKey.population.record ? 'cached' : 'down');
+    setText('live-gdp-meta', metaHTML(gdpStatus, byKey.gdp.record || byKey.population.record));
+
+    // Inflation
+    if (byKey.inflation.record) {
+      var infl = byKey.inflation.record.value;
+      setText('live-inflation-value', (infl >= 0 ? '' : '−') + fmtNum(Math.abs(infl), 1) + '&nbsp;%<small> (Banque mondiale, ' + byKey.inflation.record.year + ')</small>');
+      setText('live-inflation-delta', infl < 0
+        ? 'donnée réalisée : déflation cette année-là'
+        : 'donnée réalisée (hors prévisions BM/FMI citées plus bas)');
+    }
+    setText('live-inflation-meta', metaHTML(byKey.inflation.status, byKey.inflation.record));
+
+    // Taux de change
+    if (byKey.fx.record) {
+      setText('live-fx-value', '≈' + fmtNum(Math.round(byKey.fx.record.value)) + ' <small>FCFA</small>');
+    }
+    setText('live-fx-meta', metaHTML(byKey.fx.status, byKey.fx.record, 'exchangerate-api.com'));
+
+    // Exports / imports / solde (biens & services)
+    if (byKey.exports.record) {
+      setText('live-exports-value', fmtNum(byKey.exports.record.value / 1e9, 2) + ' Mds USD');
+    }
+    setText('live-exports-meta', metaHTML(byKey.exports.status, byKey.exports.record, 'Banque mondiale / API'));
+    if (byKey.imports.record) {
+      setText('live-imports-value', fmtNum(byKey.imports.record.value / 1e9, 2) + ' Mds USD');
+    }
+    setText('live-imports-meta', metaHTML(byKey.imports.status, byKey.imports.record, 'Banque mondiale / API'));
+    if (byKey.exports.record && byKey.imports.record) {
+      var balance = (byKey.exports.record.value - byKey.imports.record.value) / 1e9;
+      setText('live-trade-balance-value', (balance >= 0 ? '+' : '−') + fmtNum(Math.abs(balance), 2) + ' Mds USD');
+      var balStatus = byKey.exports.status === 'live' && byKey.imports.status === 'live' ? 'live' : 'cached';
+      setText('live-trade-balance-meta', metaHTML(balStatus, byKey.exports.record, 'Banque mondiale / API'));
+    } else {
+      setText('live-trade-balance-meta', metaHTML('down', null));
+    }
+
+    // Global sync status
+    var liveCount = keys.filter(function (k) { return byKey[k].status === 'live'; }).length;
+    var now = new Date();
+    var stamp = now.toLocaleDateString('fr-FR') + ' à ' + now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    if (liveCount === keys.length) {
+      setText('sync-status', '✅ ' + keys.length + '/' + keys.length + ' indicateurs synchronisés en direct — ' + stamp);
+    } else if (liveCount > 0) {
+      setText('sync-status', '⚠️ ' + liveCount + '/' + keys.length + ' indicateurs en direct, le reste en cache — ' + stamp);
+    } else {
+      setText('sync-status', '⚠️ API indisponibles pour le moment — affichage des dernières valeurs en cache (ou figées)');
+    }
+
+    if (btn) btn.classList.remove('loading');
+  }
+
+  // Script runs at the end of <body>, so all elements above already exist —
+  // no need to wait for DOMContentLoaded (which may have already fired by now).
+  loadAllLive();
+  var refreshBtn = document.getElementById('refresh-btn');
+  if (refreshBtn) refreshBtn.addEventListener('click', function () { loadAllLive(); });
+  setInterval(loadAllLive, REFRESH_INTERVAL_MS);
+})();
+</script>
+</body>
+</html>
